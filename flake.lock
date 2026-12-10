@@ -34,11 +34,11 @@
         "release-helpers": "release-helpers"
       },
       "locked": {
-        "lastModified": 1796342685,
-        "narHash": "sha256-Khqd1yMLEthZjTalrGT2YZJJBqmh9Vw9XsW3nuNbbzk=",
+        "lastModified": 1796851716,
+        "narHash": "sha256-Pyc40YJe1wcSLLN1l/VoqAooJQ/conqvCTls8ttAoTQ=",
         "owner": "project-llzk",
         "repo": "llzk-lib",
-        "rev": "0ef62619fb4a96dcfd573b8f3b32d5b5f8ac8363",
+        "rev": "77d393690e1b95163e5f9f73ec9d71d2601efac9",
         "type": "github"
       },
       "original": {
@@ -92,11 +92,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796346487,
-        "narHash": "sha256-KBm6JM7NXx5aJ4xHcZhSlelZOTKlcF/DyS+hToR81eo=",
+        "lastModified": 1796870196,
+        "narHash": "sha256-cQPrbJTq0eRS1LocPfqHjeFDSEmuV0Iylh8dq2EyE2w=",
         "ref": "refs/heads/main",
-        "rev": "50a2a15b2551e8cad76517785034b35fd475b3f8",
-        "revCount": 671,
+        "rev": "dbbbd4e1240ea3e15d05d4e08de4ccc628b3397d",
+        "revCount": 672,
         "type": "git",
         "url": "https://github.com/project-llzk/llzk-rs"
       },
