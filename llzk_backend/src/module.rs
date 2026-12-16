@@ -1154,7 +1154,6 @@ fn record_mixed_subcmp_decl<'ctx, 'ast>(
 
     let mut entries = Vec::with_capacity(info.mixed_instances().len());
     let mut component_records = Vec::with_capacity(info.mixed_instances().len());
-    let mut memory_records = Vec::with_capacity(info.mixed_instances().len());
     let mut inputs_records = Vec::with_capacity(info.mixed_instances().len());
     for instance in info.mixed_instances() {
         let instance_template_name = shared::get_name_tail(&instance.struct_type())?;
@@ -1167,13 +1166,25 @@ fn record_mixed_subcmp_decl<'ctx, 'ast>(
         entries.push(MixedSubcmpEntry::new(instance, memory_type, inputs_type.try_into()?));
         component_records
             .push(PodRecordAttribute::new(instance.record_name(), instance.struct_type().into()));
-        memory_records.push(PodRecordAttribute::new(instance.record_name(), memory_type.into()));
         inputs_records.push(PodRecordAttribute::new(instance.record_name(), inputs_type));
     }
 
+    // Instances may have different types, so each one gets its own records. The memory and
+    // inputs pods are flat (`idx_0$count`, `idx_0$in`, ...) rather than pods of pods so that
+    // passes such as `llzk-pod-to-scalar` can split them when entries are updated in loops.
     let component_type = PodType::new(codegen.context, &component_records);
-    let memory_type = PodType::new(codegen.context, &memory_records);
-    let inputs_type = PodType::new(codegen.context, &inputs_records);
+    let memory_type = crate::subcmp::flat_mixed_pod_type(
+        codegen,
+        entries.iter().map(|entry| (entry.record_name(), entry.memory_type())),
+    )?;
+    let inputs_type = crate::subcmp::flat_mixed_pod_type(
+        codegen,
+        entries.iter().map(|entry| (entry.record_name(), entry.inputs_type())),
+    )?;
+    // Decide whether the inputs member is signal storage from the per-entry shapes, as before
+    // flattening (an entry without inputs makes it non-signal storage).
+    let inputs_are_signals =
+        is_signal_storage_type(PodType::new(codegen.context, &inputs_records).into());
     let layout = MixedSubcmpLayout::new(component_type, memory_type, inputs_type, entries);
 
     struct_fields.push(MemberInfo {
@@ -1188,7 +1199,7 @@ fn record_mixed_subcmp_decl<'ctx, 'ast>(
         decl_type: inputs_type.into(),
         location: info.location(),
         public: false,
-        signal: is_signal_storage_type(inputs_type.into()),
+        signal: inputs_are_signals,
     });
     ops.push(SubcmpPrologueData::new_mixed(name, template_name, layout));
     Ok(())

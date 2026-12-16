@@ -18,7 +18,7 @@ use crate::{
     shared::{comp_type, LlzkCodegen, TypeSizeExpr},
     subcmp::{
         names::{COMP, PARAMS},
-        SubcmpInfo,
+        read_mixed_entry, write_mixed_entry, SubcmpInfo,
     },
     template::TemplateContext,
 };
@@ -531,7 +531,6 @@ impl<'ast> WriteChain<'ast> {
         )?;
         let true_value = fc.append_op_unnamed_result(codegen.new_bool_const_op(true, location))?;
         let memory_value = *fc.block_ctx.get_named_value(root_var)?;
-        let memory_type = PodType::try_from(memory_value.r#type())?;
         let inputs_name = crate::subcmp::names::inputs(root_var);
         let inputs_value = if root_op == Root::Signal {
             Some(*fc.block_ctx.get_named_value(&inputs_name)?)
@@ -605,22 +604,22 @@ impl<'ast> WriteChain<'ast> {
             let (info, ()) = NestedBlockInfo::with_scope(codegen.context, fc, |fc| {
                 if let Some(signal_name) = signal_name {
                     let inputs_value = inputs_value.expect("input value exists for signal writes");
-                    let builder = fc.builder_at_current_insertion_point(codegen.context);
-                    let memory_record =
-                        fc.append_op_ref_unnamed_result(codegen.new_pod_read_op(
-                            &builder,
-                            memory_value,
-                            entry.record_name(),
-                            location,
-                        )?)?;
-                    let builder = fc.builder_at_current_insertion_point(codegen.context);
-                    let input_record =
-                        fc.append_op_ref_unnamed_result(codegen.new_pod_read_op(
-                            &builder,
-                            inputs_value,
-                            entry.record_name(),
-                            location,
-                        )?)?;
+                    let memory_record = read_mixed_entry(
+                        memory_value,
+                        entry.record_name(),
+                        entry.memory_type().into(),
+                        fc.as_mut(),
+                        codegen,
+                        location,
+                    )?;
+                    let input_record = read_mixed_entry(
+                        inputs_value,
+                        entry.record_name(),
+                        entry.inputs_type().into(),
+                        fc.as_mut(),
+                        codegen,
+                        location,
+                    )?;
                     let (input_record, written_size) = if has_bus {
                         Self::update_data(
                             input_record,
@@ -653,14 +652,14 @@ impl<'ast> WriteChain<'ast> {
                             )?,
                         )
                     };
-                    let builder = fc.builder_at_current_insertion_point(codegen.context);
-                    fc.append_op_ref_no_result(codegen.new_pod_write_op(
-                        &builder,
-                        location,
+                    write_mixed_entry(
                         inputs_value,
                         entry.record_name(),
                         input_record,
-                    ))?;
+                        fc.as_mut(),
+                        codegen,
+                        location,
+                    )?;
                     fc.block_ctx.set_named_value(inputs_name.clone(), inputs_value)?;
 
                     if written_size.is_const_zero() {
@@ -675,33 +674,29 @@ impl<'ast> WriteChain<'ast> {
                         fc,
                         location,
                     )?;
-                    let builder = fc.builder_at_current_insertion_point(codegen.context);
-                    fc.append_op_ref_no_result(codegen.new_pod_write_op(
-                        &builder,
-                        location,
+                    write_mixed_entry(
                         memory_value,
                         entry.record_name(),
                         memory_record,
-                    ))?;
-                } else {
-                    let record_type =
-                        memory_type.record_type(entry.record_name()).ok_or_else(|| {
-                            anyhow::anyhow!(
-                                "record {} not found in mixed subcomponent pod: {}",
-                                entry.record_name(),
-                                memory_value
-                            )
-                        })?;
-                    let val =
-                        fc.cast_to_expected_type_if_needed(codegen, location, val, record_type)?;
-                    let builder = fc.builder_at_current_insertion_point(codegen.context);
-                    fc.append_op_ref_no_result(codegen.new_pod_write_op(
-                        &builder,
+                        fc.as_mut(),
+                        codegen,
                         location,
+                    )?;
+                } else {
+                    let val = fc.cast_to_expected_type_if_needed(
+                        codegen,
+                        location,
+                        val,
+                        entry.memory_type().into(),
+                    )?;
+                    write_mixed_entry(
                         memory_value,
                         entry.record_name(),
                         val,
-                    ))?;
+                        fc.as_mut(),
+                        codegen,
+                        location,
+                    )?;
                 }
                 fc.block_ctx.set_named_value(root_var.to_owned(), memory_value)
             })?;
@@ -788,27 +783,30 @@ impl<'ast> WriteChain<'ast> {
                     if let Some(record_name) = subcmp_info
                         .mixed_subcmp_record_for_indices(prev.lvalue.root_var(), &indices)
                     {
-                        let record_type = pod_type.record_type(record_name).ok_or_else(|| {
-                            anyhow::anyhow!(
-                                "record {} not found in mixed subcomponent pod: {}",
-                                record_name,
-                                arr_ref
-                            )
-                        })?;
+                        let record_type = subcmp_info
+                            .mixed_subcmp_info(prev.lvalue.root_var())?
+                            .entry_type_in(pod_type.into(), record_name)
+                            .ok_or_else(|| {
+                                anyhow::anyhow!(
+                                    "record {} not found in mixed subcomponent pod: {}",
+                                    record_name,
+                                    arr_ref
+                                )
+                            })?;
                         let val = fc.cast_to_expected_type_if_needed(
                             codegen,
                             location,
                             val,
                             record_type,
                         )?;
-                        let builder = fc.builder_at_current_insertion_point(codegen.context);
-                        fc.append_op_ref_no_result(codegen.new_pod_write_op(
-                            &builder,
-                            location,
+                        write_mixed_entry(
                             arr_ref,
                             record_name,
                             val,
-                        ))?;
+                            fc.as_mut(),
+                            codegen,
+                            location,
+                        )?;
                         return prev.clone().write(
                             arr_ref,
                             target,

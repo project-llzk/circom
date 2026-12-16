@@ -10,7 +10,7 @@ use llzk::{
     dialect::{array::ArrayCtor, pod, r#struct},
     prelude::{
         ArrayType, Attribute, FuncDefOpLike as _, Location, PodType, StructType, Type,
-        TypeLike as _,
+        TypeLike as _, ValueLike as _,
     },
 };
 use melior::ir::Value;
@@ -319,7 +319,24 @@ impl<'ctx> MixedSubcmpLayout<'ctx> {
         &self.entries
     }
 
+    /// Returns the type of entry `record` as stored in `container`, which must be one of the
+    /// component, memory or inputs pods of this layout. Returns `None` otherwise.
+    pub fn entry_type_in(&self, container: Type<'ctx>, record: &str) -> Option<Type<'ctx>> {
+        let entry = self.entries.iter().find(|entry| entry.record_name == record)?;
+        if container == self.memory_type.into() {
+            Some(entry.memory_type.into())
+        } else if container == self.inputs_type.into() {
+            Some(entry.inputs_type.into())
+        } else if container == self.component_type.into() {
+            Some(entry.struct_type.into())
+        } else {
+            None
+        }
+    }
+
     /// Generates the initialization value for this mixed subcomponent.
+    ///
+    /// The memory pod is flat: each entry's initial records are stored as `record$<leaf>`.
     fn generate_initialization_value<'val>(
         &self,
         empty_params: Value<'ctx, 'val>,
@@ -327,40 +344,228 @@ impl<'ctx> MixedSubcmpLayout<'ctx> {
         codegen: &LlzkCodegen<'_, 'ctx, '_, impl ProgramLike>,
         location: Location<'ctx>,
     ) -> Result<Value<'ctx, 'val>> {
-        // Generate initialization ops for each entry as normal.
-        // Then combine all of them into one `pod.new` operation passing all the entries.
-        let entries = self
-            .entries
-            .iter()
-            .map(|entry| {
-                let name = entry.record_name();
-                let subcmp_type: SubcmpType = entry.struct_type().try_into()?;
-                let records = subcmp_type.initialize_records(
-                    empty_params,
+        // Generate initialization ops for each entry as normal, then pass their leaves to one
+        // `pod.new` of the flat memory type.
+        let mut flat_records = Vec::new();
+        for entry in &self.entries {
+            let subcmp_type: SubcmpType = entry.struct_type().try_into()?;
+            let records =
+                subcmp_type.initialize_records(empty_params, block_gen, codegen, location, None)?;
+            for (name, value) in records {
+                flatten_value(
+                    &flat_record_name(entry.record_name(), name),
+                    value,
+                    &mut flat_records,
                     block_gen,
                     codegen,
                     location,
-                    None,
                 )?;
-                let builder = block_gen.builder_at_current_insertion_point(codegen.context);
-                let entry_init = block_gen.append_op_ref_unnamed_result(pod::new(
-                    &builder,
-                    location,
-                    &wrap_pod_records(records),
-                    Some(entry.memory_type),
-                ))?;
-
-                Ok((name, entry_init))
-            })
-            .collect::<Result<Vec<_>>>()?;
+            }
+        }
         let builder = block_gen.builder_at_current_insertion_point(codegen.context);
         block_gen.append_op_ref_unnamed_result(pod::new(
             &builder,
             location,
-            &wrap_pod_records(entries),
+            &wrap_pod_records(flat_records.iter().map(|(name, value)| (name.as_str(), *value))),
             Some(self.memory_type),
         ))
     }
+}
+
+/// Appends `(name, value)` to `out`, or, if `value` is a pod, the flat records of its leaves.
+fn flatten_value<'ctx, 'val>(
+    name: &str,
+    value: Value<'ctx, 'val>,
+    out: &mut Vec<(String, Value<'ctx, 'val>)>,
+    block_gen: &mut BlockGenContext<'_, 'ctx, '_, 'val>,
+    codegen: &LlzkCodegen<'_, 'ctx, '_, impl ProgramLike>,
+    location: Location<'ctx>,
+) -> Result<()> {
+    let Ok(ty) = PodType::try_from(value.r#type()) else {
+        out.push((name.to_owned(), value));
+        return Ok(());
+    };
+    for record in ty.records() {
+        let builder = block_gen.builder_at_current_insertion_point(codegen.context);
+        let leaf = block_gen.append_op_ref_unnamed_result(pod::read(
+            &builder,
+            location,
+            value,
+            record.name().as_string_ref().as_str()?,
+            record.r#type(),
+        ))?;
+        flatten_value(
+            &flat_record_name(name, record.name().as_string_ref().as_str()?),
+            leaf,
+            out,
+            block_gen,
+            codegen,
+            location,
+        )?;
+    }
+    Ok(())
+}
+
+/// Returns the name of the flat record that holds `leaf` under `prefix` in a mixed subcomponent
+/// pod (e.g. `idx_0$count`).
+fn flat_record_name(prefix: &str, leaf: &str) -> String {
+    format!("{prefix}${leaf}")
+}
+
+/// Appends the leaf records of `ty` to `out`, naming each `prefix$record`. Nested pods are
+/// flattened recursively, so no record in `out` has a pod type.
+fn flatten_pod_records<'ctx>(
+    prefix: &str,
+    ty: PodType<'ctx>,
+    out: &mut Vec<(String, Type<'ctx>)>,
+) -> Result<()> {
+    for record in ty.records() {
+        let name = flat_record_name(prefix, record.name().as_string_ref().as_str()?);
+        match PodType::try_from(record.r#type()) {
+            Ok(inner) => flatten_pod_records(&name, inner, out)?,
+            Err(_) => out.push((name, record.r#type())),
+        }
+    }
+    Ok(())
+}
+
+/// Returns a flat pod type that holds the leaves of each `(record, entry type)` pair under
+/// `record$<leaf>`.
+///
+/// Mixed subcomponent arrays are stored flat rather than as a pod of pods so that each
+/// subcomponent instance is a set of independent scalar records. Use [`read_mixed_entry`] and
+/// [`write_mixed_entry`] to access an entry as an ordinary sub-pod.
+pub fn flat_mixed_pod_type<'a, 'ctx: 'a>(
+    codegen: &LlzkCodegen<'_, 'ctx, '_, impl ProgramLike>,
+    entries: impl IntoIterator<Item = (&'a str, PodType<'ctx>)>,
+) -> Result<PodType<'ctx>> {
+    let mut records = Vec::new();
+    for (name, ty) in entries {
+        flatten_pod_records(name, ty, &mut records)?;
+    }
+    let records = records.iter().map(|(name, ty)| (name.as_str(), *ty)).collect::<Vec<_>>();
+    Ok(codegen.pod_type(&records))
+}
+
+/// Reads entry `record` of a mixed subcomponent pod as a value of type `entry_type`.
+///
+/// If `container` holds the entry as a record of its own (the component pod), this is a plain
+/// `pod.read`. Otherwise the entry's leaves are read from the flat records `record$<leaf>` and
+/// gathered into a fresh pod of `entry_type`.
+pub fn read_mixed_entry<'ctx, 'val>(
+    container: Value<'ctx, 'val>,
+    record: &str,
+    entry_type: Type<'ctx>,
+    block_gen: &mut BlockGenContext<'_, 'ctx, '_, 'val>,
+    codegen: &LlzkCodegen<'_, 'ctx, '_, impl ProgramLike>,
+    location: Location<'ctx>,
+) -> Result<Value<'ctx, 'val>> {
+    if let Some(ty) = PodType::try_from(container.r#type())?.record_type(record) {
+        let builder = block_gen.builder_at_current_insertion_point(codegen.context);
+        return block_gen
+            .append_op_ref_unnamed_result(pod::read(&builder, location, container, record, ty));
+    }
+    gather_mixed_entry(
+        container,
+        record,
+        PodType::try_from(entry_type)?,
+        block_gen,
+        codegen,
+        location,
+    )
+}
+
+/// Builds a pod of type `ty` from the flat records `prefix$<leaf>` of `container`.
+fn gather_mixed_entry<'ctx, 'val>(
+    container: Value<'ctx, 'val>,
+    prefix: &str,
+    ty: PodType<'ctx>,
+    block_gen: &mut BlockGenContext<'_, 'ctx, '_, 'val>,
+    codegen: &LlzkCodegen<'_, 'ctx, '_, impl ProgramLike>,
+    location: Location<'ctx>,
+) -> Result<Value<'ctx, 'val>> {
+    let values = read_flat_fields(container, prefix, ty, block_gen, codegen, location)?;
+    let builder = block_gen.builder_at_current_insertion_point(codegen.context);
+    block_gen.append_op_ref_unnamed_result(pod::new(
+        &builder,
+        location,
+        &wrap_pod_records(values.iter().map(|(name, value)| (name.as_str(), *value))),
+        Some(ty),
+    ))
+}
+
+/// Reads the records of `ty` from the flat records `prefix$<record>` of `container`, gathering
+/// nested pods. Returns the values paired with their record names, in record order.
+fn read_flat_fields<'ctx, 'val>(
+    container: Value<'ctx, 'val>,
+    prefix: &str,
+    ty: PodType<'ctx>,
+    block_gen: &mut BlockGenContext<'_, 'ctx, '_, 'val>,
+    codegen: &LlzkCodegen<'_, 'ctx, '_, impl ProgramLike>,
+    location: Location<'ctx>,
+) -> Result<Vec<(String, Value<'ctx, 'val>)>> {
+    let mut values = Vec::new();
+    for record in ty.records() {
+        let name = record.name().as_string_ref().as_str()?.to_owned();
+        let flat = flat_record_name(prefix, &name);
+        let value = match PodType::try_from(record.r#type()) {
+            Ok(inner) => gather_mixed_entry(container, &flat, inner, block_gen, codegen, location)?,
+            Err(_) => {
+                let builder = block_gen.builder_at_current_insertion_point(codegen.context);
+                block_gen.append_op_ref_unnamed_result(pod::read(
+                    &builder,
+                    location,
+                    container,
+                    &flat,
+                    record.r#type(),
+                ))?
+            }
+        };
+        values.push((name, value));
+    }
+    Ok(values)
+}
+
+/// Writes `value` to entry `record` of a mixed subcomponent pod.
+///
+/// The inverse of [`read_mixed_entry`]: a plain `pod.write` if `container` has the record,
+/// otherwise each leaf of `value` is written to the flat record `record$<leaf>`.
+pub fn write_mixed_entry<'ctx, 'val>(
+    container: Value<'ctx, 'val>,
+    record: &str,
+    value: Value<'ctx, 'val>,
+    block_gen: &mut BlockGenContext<'_, 'ctx, '_, 'val>,
+    codegen: &LlzkCodegen<'_, 'ctx, '_, impl ProgramLike>,
+    location: Location<'ctx>,
+) -> Result<()> {
+    if PodType::try_from(container.r#type())?.record_type(record).is_some() {
+        let builder = block_gen.builder_at_current_insertion_point(codegen.context);
+        return block_gen
+            .append_op_ref_no_result(pod::write(&builder, location, container, record, value));
+    }
+    let ty = PodType::try_from(value.r#type()).map_err(|_| {
+        anyhow::anyhow!("mixed subcomponent entry '{record}' is not a pod: {value}")
+    })?;
+    for leaf in ty.records() {
+        let flat = flat_record_name(record, leaf.name().as_string_ref().as_str()?);
+        let builder = block_gen.builder_at_current_insertion_point(codegen.context);
+        let leaf_value = block_gen.append_op_ref_unnamed_result(pod::read(
+            &builder,
+            location,
+            value,
+            leaf.name().as_string_ref().as_str()?,
+            leaf.r#type(),
+        ))?;
+        if PodType::try_from(leaf.r#type()).is_ok() {
+            write_mixed_entry(container, &flat, leaf_value, block_gen, codegen, location)?;
+        } else {
+            let builder = block_gen.builder_at_current_insertion_point(codegen.context);
+            block_gen.append_op_ref_no_result(pod::write(
+                &builder, location, container, &flat, leaf_value,
+            ))?;
+        }
+    }
+    Ok(())
 }
 
 /// Runtime layout for a subcomponent binding.

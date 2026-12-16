@@ -48,7 +48,10 @@ use crate::{
         ExprToPolyBinding, ExprToPolyBindingOutput, LlzkCodegen, StructTemplateParamExprKind,
         StructTemplateParams,
     },
-    subcmp::{names::COMP, MixedSubcmpLayout, SubcmpBinding, SubcmpInfo, SubcmpLayout, SubcmpType},
+    subcmp::{
+        names::COMP, read_mixed_entry, MixedSubcmpLayout, SubcmpBinding, SubcmpInfo, SubcmpLayout,
+        SubcmpType,
+    },
     template_ext::{SignalDeclarations, TemplateLike as _},
     write_chain::{WriteChain, WriteTarget},
 };
@@ -349,15 +352,14 @@ impl<'decls, 'ctx, 'str, 'func, 'blk, 'val> TemplateContext<'decls, 'ctx, 'str, 
                         },
                         SubcmpLayout::Mixed(layout) => {
                             let records = layout.entries().iter().map(|entry| {
-                                let builder = fc.builder_at_current_insertion_point(codegen.context);
-                                let read = pod::read(
-                                    &builder,
-                                    location,
+                                let comp_memory = read_mixed_entry(
                                     mem,
                                     entry.record_name(),
                                     entry.memory_type().into(),
-                                );
-                                let comp_memory = fc.append_op_ref_unnamed_result(read)?;
+                                    fc.as_mut(),
+                                    codegen,
+                                    location,
+                                )?;
                                 let builder = fc.builder_at_current_insertion_point(codegen.context);
                                 let read = pod::read(
                                     &builder,
@@ -447,15 +449,14 @@ impl<'decls, 'ctx, 'str, 'func, 'blk, 'val> TemplateContext<'decls, 'ctx, 'str, 
                                     entry.struct_type().into(),
                                 );
                                 let subcmp_instance = fc.append_op_ref_unnamed_result(read)?;
-                                let builder = fc.builder_at_current_insertion_point(codegen.context);
-                                let read = pod::read(
-                                    &builder,
-                                    location,
+                                let subcmp_inputs = read_mixed_entry(
                                     inputs,
                                     entry.record_name(),
                                     entry.inputs_type().into(),
-                                );
-                                let subcmp_inputs = fc.append_op_ref_unnamed_result(read)?;
+                                    fc.as_mut(),
+                                    codegen,
+                                    location,
+                                )?;
                                 fc.gen_constrain_call(
                                     subcmp_instance,
                                     subcmp_inputs,

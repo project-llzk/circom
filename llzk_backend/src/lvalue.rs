@@ -26,7 +26,7 @@ use crate::{
     program_ext::ProgramLike,
     shared,
     shared::LlzkCodegen,
-    subcmp::{names::COMP, SubcmpInfo},
+    subcmp::{names::COMP, read_mixed_entry, SubcmpInfo},
 };
 
 /// Decorator trait that can modify the name of the root variable.
@@ -185,19 +185,23 @@ impl<'ast> Lvalue<'ast> {
             if let Some(record_name) =
                 info.subcmp_info.mixed_subcmp_record_for_indices(self.root_var(), &concrete_indices)
             {
-                let record_type = prev_pod_type.record_type(record_name).ok_or_else(|| {
-                    anyhow::anyhow!(
-                        "record {} not found in mixed subcomponent pod: {}",
-                        record_name,
-                        prev
-                    )
-                })?;
-                let read_value = {
-                    let block_gen = block_gen.as_mut();
-                    let builder = block_gen.builder_at_current_insertion_point(codegen.context);
-                    let read = pod::read(&builder, location, prev, record_name, record_type);
-                    block_gen.append_op_ref_unnamed_result(read)?
-                };
+                let record_type = mixed_subcmp_layout
+                    .entry_type_in(prev_pod_type.into(), record_name)
+                    .ok_or_else(|| {
+                        anyhow::anyhow!(
+                            "record {} not found in mixed subcomponent pod: {}",
+                            record_name,
+                            prev
+                        )
+                    })?;
+                let read_value = read_mixed_entry(
+                    prev,
+                    record_name,
+                    record_type,
+                    block_gen.as_mut(),
+                    codegen,
+                    location,
+                )?;
                 return cont.cont(read_value, block_gen);
             }
         }
@@ -278,15 +282,23 @@ impl<'ast> Lvalue<'ast> {
                         self.root_var()
                     )
                 })?;
-            let record_type = prev_pod_type.record_type(record_name).ok_or_else(|| {
-                anyhow::anyhow!("record {record_name} not found in mixed subcomponent pod: {prev}")
-            })?;
-            let read_value = {
-                let block_gen = block_gen.as_mut();
-                let builder = block_gen.builder_at_current_insertion_point(codegen.context);
-                let read = pod::read(&builder, location, prev, record_name, record_type);
-                block_gen.append_op_ref_unnamed_result(read)?
-            };
+            let record_type = info
+                .subcmp_info
+                .mixed_subcmp_info(self.root_var())?
+                .entry_type_in(prev_pod_type.into(), record_name)
+                .ok_or_else(|| {
+                    anyhow::anyhow!(
+                        "record {record_name} not found in mixed subcomponent pod: {prev}"
+                    )
+                })?;
+            let read_value = read_mixed_entry(
+                prev,
+                record_name,
+                record_type,
+                block_gen.as_mut(),
+                codegen,
+                location,
+            )?;
 
             cont.cont(read_value, block_gen)
         })
@@ -978,7 +990,34 @@ fn combine_overwrites<'ctx, 'val>(
         .collect()
 }
 
-/// Creates `nondet` ops for the overwrites that are missing.
+/// Returns the value a branch that does not assign `var` yields for it: the variable's current
+/// value, or a `nondet` of `value`'s type if it has no value of that type in scope.
+///
+/// Yielding the unchanged value keeps loop-carried variables (e.g. mixed subcomponent pods)
+/// forwarded through branches that do not touch them, which passes such as
+/// `llzk-pod-to-scalar` rely on.
+fn unchanged_or_nondet<'ctx, 'blk, 'val>(
+    var: &str,
+    value: Value<'ctx, 'val>,
+    block_gen: &mut BlockGenContext<'_, 'ctx, 'blk, 'val>,
+    codegen: &LlzkCodegen<'_, 'ctx, '_, impl ProgramLike>,
+    location: Location<'ctx>,
+) -> Result<Value<'ctx, 'val>> {
+    if let Ok(current) = block_gen.block_ctx.get_named_value(var) {
+        if current.r#type() == value.r#type() {
+            return Ok(*current);
+        }
+    }
+    let builder = block_gen.builder_at_current_insertion_point(codegen.context);
+    block_gen.append_op_ref_unnamed_result(codegen.new_nondet_at_location(
+        &builder,
+        location,
+        value.r#type(),
+    ))
+}
+
+/// Fills the overwrites that are missing in one branch with the variable's unchanged value
+/// (see [`unchanged_or_nondet`]).
 fn fill_missing_overwrites<'ctx, 'blk, 'val>(
     then_info: &mut NestedBlockInfo<'ctx, 'blk, 'val>,
     else_info: &mut NestedBlockInfo<'ctx, 'blk, 'val>,
@@ -996,10 +1035,7 @@ fn fill_missing_overwrites<'ctx, 'blk, 'val>(
         for overwrite in &mut missing_in_then {
             match overwrite {
                 Overwrite::Else { var, value } => {
-                    let builder = block_gen.builder_at_current_insertion_point(codegen.context);
-                    let other = block_gen.append_op_ref_unnamed_result(
-                        codegen.new_nondet_at_location(&builder, location, value.r#type()),
-                    )?;
+                    let other = unchanged_or_nondet(var, *value, block_gen, codegen, location)?;
                     **overwrite = Overwrite::Both { var: var.clone(), then: other, r#else: *value };
                 }
                 _ => unreachable!(),
@@ -1012,10 +1048,7 @@ fn fill_missing_overwrites<'ctx, 'blk, 'val>(
         for overwrite in &mut missing_in_else {
             match overwrite {
                 Overwrite::Then { var, value } => {
-                    let builder = block_gen.builder_at_current_insertion_point(codegen.context);
-                    let other = block_gen.append_op_ref_unnamed_result(
-                        codegen.new_nondet_at_location(&builder, location, value.r#type()),
-                    )?;
+                    let other = unchanged_or_nondet(var, *value, block_gen, codegen, location)?;
                     **overwrite = Overwrite::Both { var: var.clone(), r#else: other, then: *value };
                 }
                 _ => unreachable!(),
