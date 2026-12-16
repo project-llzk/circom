@@ -55,8 +55,7 @@ component main = Main();
 // CONCRETE: struct.member @right : !array.type<4 x !felt.type<"bn128">>
 // CONCRETE: struct.member @children : !pod.type<[@idx_0: !struct.type<@Child_0::@Child_0<[]>>, @idx_1: !struct.type<@Child_1::@Child_1<[]>>]>
 // CONCRETE: function.def @compute(
-// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.new { @count = %{{[0-9a-zA-Z_.-]+}}, @params = %[[POD1:[0-9a-zA-Z_.-]+]] }  : <[@count: index, @comp: !struct.type<@Child_0::@Child_0<[]>>, @params: !pod.type<[]>]>
-// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.new { @count = %{{[0-9a-zA-Z_.-]+}}, @params = %[[POD1]] }  : <[@count: index, @comp: !struct.type<@Child_1::@Child_1<[]>>, @params: !pod.type<[]>]>
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.new { @idx_0$count = %{{[0-9a-zA-Z_.-]+}}, @idx_1$count = %{{[0-9a-zA-Z_.-]+}} }
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = function.call @Child_1::@Child_1::@compute(%{{[0-9a-zA-Z_.-]+}}) : (!pod.type<[@x: !felt.type<"bn128">]>) -> !struct.type<@Child_1::@Child_1<[]>>
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = function.call @Child_0::@Child_0::@compute(%{{[0-9a-zA-Z_.-]+}}) : (!pod.type<[@x: !felt.type<"bn128">]>) -> !struct.type<@Child_0::@Child_0<[]>>
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = function.call @Child_1::@Child_1::@compute(%{{[0-9a-zA-Z_.-]+}}) : (!pod.type<[@x: !felt.type<"bn128">]>) -> !struct.type<@Child_1::@Child_1<[]>>

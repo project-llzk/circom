@@ -164,13 +164,13 @@ component main = B(2, 6, 6, 2,7,8,32,5,21);
 // CONCRETE-LABEL: struct.def @B_3 {
 // CONCRETE: struct.member @out : !array.type<3 x !felt.type<"bn128">>
 // CONCRETE: struct.member @aux : !pod.type<[@idx_0: !struct.type<@A_0::@A_0<[]>>, @idx_1: !struct.type<@A_1::@A_1<[]>>, @idx_2: !struct.type<@A_2::@A_2<[]>>]>
-// CONCRETE: struct.member @aux$inputs : !pod.type<[@idx_0: !pod.type<[@in: !array.type<6 x !pod.type<[@a: !array.type<6 x !felt.type<"bn128">>, @b: !array.type<6 x !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>]>>, @c: !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>, @b: !array.type<2 x !felt.type<"bn128">>]>]>>]>, @idx_1: !pod.type<[@in: !array.type<8 x !pod.type<[@a: !array.type<7 x !felt.type<"bn128">>, @b: !array.type<7 x !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>]>>, @c: !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>, @b: !array.type<2 x !felt.type<"bn128">>]>]>>]>, @idx_2: !pod.type<[@in: !array.type<21 x !pod.type<[@a: !array.type<5 x !felt.type<"bn128">>, @b: !array.type<5 x !pod.type<[@a: !array.type<32 x !felt.type<"bn128">>]>>, @c: !pod.type<[@a: !array.type<32 x !felt.type<"bn128">>, @b: !array.type<32 x !felt.type<"bn128">>]>]>>]>]>
+// CONCRETE: struct.member @aux$inputs : !pod.type<[@idx_0$in: !array.type<6 x !pod.type<[@a: !array.type<6 x !felt.type<"bn128">>, @b: !array.type<6 x !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>]>>, @c: !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>, @b: !array.type<2 x !felt.type<"bn128">>]>]>>, @idx_1$in: !array.type<8 x !pod.type<[@a: !array.type<7 x !felt.type<"bn128">>, @b: !array.type<7 x !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>]>>, @c: !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>, @b: !array.type<2 x !felt.type<"bn128">>]>]>>, @idx_2$in: !array.type<21 x !pod.type<[@a: !array.type<5 x !felt.type<"bn128">>, @b: !array.type<5 x !pod.type<[@a: !array.type<32 x !felt.type<"bn128">>]>>, @c: !pod.type<[@a: !array.type<32 x !felt.type<"bn128">>, @b: !array.type<32 x !felt.type<"bn128">>]>]>>]> {signal}
 // CONCRETE: function.def @compute(
 // CONCRETE: array.write %[[A19:[0-9a-zA-Z_.-]+]]{{\[}}%{{[0-9a-zA-Z_.-]+}}] = %{{[0-9a-zA-Z_.-]+}} : <5 x !felt.type<"bn128">>, !felt.type<"bn128">
 // CONCRETE: pod.write %[[ELEMENT14:[0-9a-zA-Z_.-]+]][@a] = %[[A19]]
 // CONCRETE: array.write %[[IN1:[0-9a-zA-Z_.-]+]]{{\[}}%{{[0-9a-zA-Z_.-]+}}] = %[[ELEMENT14]]
 // CONCRETE: pod.write %[[IDX_21:[0-9a-zA-Z_.-]+]][@in] = %[[IN1]]
-// CONCRETE: pod.write %{{[0-9a-zA-Z_.-]+}}[@idx_2] = %[[IDX_21]]
+// CONCRETE: pod.write %{{[0-9a-zA-Z_.-]+}}[@idx_2${{[^]]+}}] = 
 // CONCRETE: %[[COUNT1:[0-9a-zA-Z_.-]+]] = pod.read %[[IDX_22:[0-9a-zA-Z_.-]+]][@count]
 // CONCRETE: %[[N1:[0-9a-zA-Z_.-]+]] = arith.constant 1 : index
 // CONCRETE: %[[REMAINING1:[0-9a-zA-Z_.-]+]] = arith.subi %[[COUNT1]], %[[N1]]

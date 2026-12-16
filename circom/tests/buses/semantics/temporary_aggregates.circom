@@ -81,13 +81,15 @@ component main = Main();
 
 // Copy both child outputs through a Pair temporary into the second matrix.
 // CONCRETE: %[[CHILD_OUTPUTS:[0-9a-zA-Z_.-]+]] = llzk.nondet : !array.type<2 x [[PAIR]]>
-// CONCRETE: %[[CHILD1:[0-9a-zA-Z_.-]+]] = pod.read %[[VALUE1:[0-9a-zA-Z_.-]+]]#0[@idx_0]
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[VALUE1:[0-9a-zA-Z_.-]+]]#0[@idx_0${{[^]]+}}]
+// CONCRETE: %[[CHILD1:[0-9a-zA-Z_.-]+]] = pod.new {{.*}}@count = 
 // CONCRETE: %[[CHILD2:[0-9a-zA-Z_.-]+]] = pod.read %[[CHILD1]][@comp]
 // CONCRETE: %[[OUTPUT1:[0-9a-zA-Z_.-]+]] = struct.readm %[[CHILD2]][@out]
 // CONCRETE: %[[POS5:[0-9a-zA-Z_.-]+]] = felt.const  0 : <"bn128">
 // CONCRETE: %[[INDEX10:[0-9a-zA-Z_.-]+]] = cast.toindex %[[POS5]]
 // CONCRETE: array.write %[[CHILD_OUTPUTS]]{{\[}}%[[INDEX10]]] = %[[OUTPUT1]] : <2 x [[PAIR]]>, [[PAIR]]
-// CONCRETE: %[[CHILD3:[0-9a-zA-Z_.-]+]] = pod.read %[[VALUE1]]#0[@idx_1]
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[VALUE1]]#0[@idx_1${{[^]]+}}]
+// CONCRETE: %[[CHILD3:[0-9a-zA-Z_.-]+]] = pod.new {{.*}}@count = 
 // CONCRETE: %[[CHILD4:[0-9a-zA-Z_.-]+]] = pod.read %[[CHILD3]][@comp]
 // CONCRETE: %[[OUTPUT2:[0-9a-zA-Z_.-]+]] = struct.readm %[[CHILD4]][@out]
 // CONCRETE: %[[POS6:[0-9a-zA-Z_.-]+]] = felt.const  1 : <"bn128">

@@ -124,10 +124,10 @@ component main = B([2, 4, 5]);
 // CONCRETE-LABEL: struct.def @B_3 {
 // CONCRETE: struct.member @out : !array.type<3 x !pod.type<[@a: !felt.type<"bn128">, @b: !pod.type<[@a: !felt.type<"bn128">]>, @c: !pod.type<[@a: !felt.type<"bn128">, @b: !felt.type<"bn128">]>]>>
 // CONCRETE: struct.member @A_[[MEMBER0:[0-9]+_[0-9]+]] : !pod.type<[@idx_0: !struct.type<@A_0::@A_0<[]>>, @idx_1: !struct.type<@A_1::@A_1<[]>>, @idx_2: !struct.type<@A_2::@A_2<[]>>]>
-// CONCRETE: struct.member @A_[[MEMBER0]]$inputs : !pod.type<[@idx_0: !pod.type<[@in: !pod.type<[@a: !felt.type<"bn128">, @b: !pod.type<[@a: !felt.type<"bn128">]>, @c: !pod.type<[@a: !felt.type<"bn128">, @b: !felt.type<"bn128">]>]>]>, @idx_1: !pod.type<[@in: !pod.type<[@a: !felt.type<"bn128">, @b: !pod.type<[@a: !felt.type<"bn128">]>, @c: !pod.type<[@a: !felt.type<"bn128">, @b: !felt.type<"bn128">]>]>]>, @idx_2: !pod.type<[@in: !pod.type<[@a: !felt.type<"bn128">, @b: !pod.type<[@a: !felt.type<"bn128">]>, @c: !pod.type<[@a: !felt.type<"bn128">, @b: !felt.type<"bn128">]>]>]>]>
+// CONCRETE: struct.member @A_[[MEMBER0]]$inputs : !pod.type<[@idx_0$in$a: !felt.type<"bn128">, @idx_0$in$b$a: !felt.type<"bn128">, @idx_0$in$c$a: !felt.type<"bn128">, @idx_0$in$c$b: !felt.type<"bn128">, @idx_1$in$a: !felt.type<"bn128">, @idx_1$in$b$a: !felt.type<"bn128">, @idx_1$in$c$a: !felt.type<"bn128">, @idx_1$in$c$b: !felt.type<"bn128">, @idx_2$in$a: !felt.type<"bn128">, @idx_2$in$b$a: !felt.type<"bn128">, @idx_2$in$c$a: !felt.type<"bn128">, @idx_2$in$c$b: !felt.type<"bn128">]> {signal}
 // CONCRETE: function.def @compute(
 // CONCRETE: pod.write %[[IDX_21:[0-9a-zA-Z_.-]+]][@in] = %{{[0-9a-zA-Z_.-]+}} : <[@in: !pod.type<[@a: !felt.type<"bn128">, @b: !pod.type<[@a: !felt.type<"bn128">]>, @c: !pod.type<[@a: !felt.type<"bn128">, @b: !felt.type<"bn128">]>]>]>, !pod.type<[@a: !felt.type<"bn128">, @b: !pod.type<[@a: !felt.type<"bn128">]>, @c: !pod.type<[@a: !felt.type<"bn128">, @b: !felt.type<"bn128">]>]>
-// CONCRETE: pod.write %{{[0-9a-zA-Z_.-]+}}[@idx_2] = %[[IDX_21]]
+// CONCRETE: pod.write %{{[0-9a-zA-Z_.-]+}}[@idx_2${{[^]]+}}] = 
 // CONCRETE: %[[COUNT1:[0-9a-zA-Z_.-]+]] = pod.read %[[IDX_22:[0-9a-zA-Z_.-]+]][@count]
 // CONCRETE: %[[N1:[0-9a-zA-Z_.-]+]] = arith.constant 4 : index
 // CONCRETE: %[[REMAINING1:[0-9a-zA-Z_.-]+]] = arith.subi %[[COUNT1]], %[[N1]]

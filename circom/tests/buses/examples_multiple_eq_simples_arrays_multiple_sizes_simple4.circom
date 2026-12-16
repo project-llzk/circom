@@ -110,12 +110,12 @@ component main = B(2, 5, 6,3,8,3);
 // CONCRETE-LABEL: struct.def @B_3 {
 // CONCRETE: struct.member @out : !array.type<3 x !felt.type<"bn128">>
 // CONCRETE: struct.member @aux : !pod.type<[@idx_0: !struct.type<@A_0::@A_0<[]>>, @idx_1: !struct.type<@A_1::@A_1<[]>>, @idx_2: !struct.type<@A_2::@A_2<[]>>]>
-// CONCRETE: struct.member @aux$inputs : !pod.type<[@idx_0: !pod.type<[@in: !array.type<5 x !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>, @b: !array.type<2 x !felt.type<"bn128">>]>>]>, @idx_1: !pod.type<[@in: !array.type<3 x !pod.type<[@a: !array.type<6 x !felt.type<"bn128">>, @b: !array.type<6 x !felt.type<"bn128">>]>>]>, @idx_2: !pod.type<[@in: !array.type<3 x !pod.type<[@a: !array.type<8 x !felt.type<"bn128">>, @b: !array.type<8 x !felt.type<"bn128">>]>>]>]>
+// CONCRETE: struct.member @aux$inputs : !pod.type<[@idx_0$in: !array.type<5 x !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>, @b: !array.type<2 x !felt.type<"bn128">>]>>, @idx_1$in: !array.type<3 x !pod.type<[@a: !array.type<6 x !felt.type<"bn128">>, @b: !array.type<6 x !felt.type<"bn128">>]>>, @idx_2$in: !array.type<3 x !pod.type<[@a: !array.type<8 x !felt.type<"bn128">>, @b: !array.type<8 x !felt.type<"bn128">>]>>]> {signal}
 // CONCRETE: function.def @compute(
 // CONCRETE: pod.write %[[ELEMENT7:[0-9a-zA-Z_.-]+]][@a] = %{{[0-9a-zA-Z_.-]+}} : <[@a: !array.type<2 x !felt.type<"bn128">>, @b: !array.type<2 x !felt.type<"bn128">>]>, !array.type<2 x !felt.type<"bn128">>
 // CONCRETE: array.write %[[IN1:[0-9a-zA-Z_.-]+]]{{\[}}%{{[0-9a-zA-Z_.-]+}}] = %[[ELEMENT7]]
 // CONCRETE: pod.write %[[IDX_01:[0-9a-zA-Z_.-]+]][@in] = %[[IN1]]
-// CONCRETE: pod.write %{{[0-9a-zA-Z_.-]+}}[@idx_0] = %[[IDX_01]]
+// CONCRETE: pod.write %{{[0-9a-zA-Z_.-]+}}[@idx_0${{[^]]+}}] = 
 // CONCRETE: %[[COUNT1:[0-9a-zA-Z_.-]+]] = pod.read %[[IDX_02:[0-9a-zA-Z_.-]+]][@count]
 // CONCRETE: %[[N1:[0-9a-zA-Z_.-]+]] = arith.constant 2 : index
 // CONCRETE: %[[REMAINING1:[0-9a-zA-Z_.-]+]] = arith.subi %[[COUNT1]], %[[N1]]
@@ -135,7 +135,8 @@ component main = B(2, 5, 6,3,8,3);
 // CONCRETE: %[[FIELD5:[0-9a-zA-Z_.-]+]] = struct.readm %[[VALUE13]][@aux]
 // CONCRETE: %[[FIELD6:[0-9a-zA-Z_.-]+]] = struct.readm %[[VALUE13]][@aux$inputs]
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = array.read %{{[0-9a-zA-Z_.-]+}}{{\[}}%{{[0-9a-zA-Z_.-]+}}]
-// CONCRETE: %[[IDX_03:[0-9a-zA-Z_.-]+]] = pod.read %[[FIELD6]][@idx_0]
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD6]][@idx_0${{[^]]+}}]
+// CONCRETE: %[[IDX_03:[0-9a-zA-Z_.-]+]] = pod.new {{.*}}@in = 
 // CONCRETE: %[[IN5:[0-9a-zA-Z_.-]+]] = pod.read %[[IDX_03]][@in]
 // CONCRETE: %[[ELEMENT9:[0-9a-zA-Z_.-]+]] = array.read %[[IN5]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: %[[A8:[0-9a-zA-Z_.-]+]] = pod.read %[[ELEMENT9]][@a]
@@ -144,35 +145,40 @@ component main = B(2, 5, 6,3,8,3);
 // CONCRETE: constrain.eq %[[A8]], %[[A9]]
 // CONCRETE: %[[ELEMENT11:[0-9a-zA-Z_.-]+]] = array.read %[[VALUE17]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: %[[B7:[0-9a-zA-Z_.-]+]] = pod.read %[[ELEMENT11]][@b]
-// CONCRETE: %[[IDX_04:[0-9a-zA-Z_.-]+]] = pod.read %[[FIELD6]][@idx_0]
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD6]][@idx_0${{[^]]+}}]
+// CONCRETE: %[[IDX_04:[0-9a-zA-Z_.-]+]] = pod.new {{.*}}@in = 
 // CONCRETE: %[[IN6:[0-9a-zA-Z_.-]+]] = pod.read %[[IDX_04]][@in]
 // CONCRETE: %[[ELEMENT12:[0-9a-zA-Z_.-]+]] = array.read %[[IN6]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: %[[B8:[0-9a-zA-Z_.-]+]] = pod.read %[[ELEMENT12]][@b]
 // CONCRETE: constrain.eq %[[B7]], %[[B8]]
 // CONCRETE: %[[ELEMENT13:[0-9a-zA-Z_.-]+]] = array.read %[[VALUE21:[0-9a-zA-Z_.-]+]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: %[[A10:[0-9a-zA-Z_.-]+]] = pod.read %[[ELEMENT13]][@a]
-// CONCRETE: %[[IDX_11:[0-9a-zA-Z_.-]+]] = pod.read %[[FIELD6]][@idx_1]
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD6]][@idx_1${{[^]]+}}]
+// CONCRETE: %[[IDX_11:[0-9a-zA-Z_.-]+]] = pod.new {{.*}}@in = 
 // CONCRETE: %[[IN7:[0-9a-zA-Z_.-]+]] = pod.read %[[IDX_11]][@in]
 // CONCRETE: %[[ELEMENT14:[0-9a-zA-Z_.-]+]] = array.read %[[IN7]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: %[[A11:[0-9a-zA-Z_.-]+]] = pod.read %[[ELEMENT14]][@a]
 // CONCRETE: constrain.eq %[[A10]], %[[A11]]
 // CONCRETE: %[[ELEMENT15:[0-9a-zA-Z_.-]+]] = array.read %[[VALUE21]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: %[[B9:[0-9a-zA-Z_.-]+]] = pod.read %[[ELEMENT15]][@b]
-// CONCRETE: %[[IDX_12:[0-9a-zA-Z_.-]+]] = pod.read %[[FIELD6]][@idx_1]
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD6]][@idx_1${{[^]]+}}]
+// CONCRETE: %[[IDX_12:[0-9a-zA-Z_.-]+]] = pod.new {{.*}}@in = 
 // CONCRETE: %[[IN8:[0-9a-zA-Z_.-]+]] = pod.read %[[IDX_12]][@in]
 // CONCRETE: %[[ELEMENT16:[0-9a-zA-Z_.-]+]] = array.read %[[IN8]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: %[[B10:[0-9a-zA-Z_.-]+]] = pod.read %[[ELEMENT16]][@b]
 // CONCRETE: constrain.eq %[[B9]], %[[B10]]
 // CONCRETE: %[[ELEMENT17:[0-9a-zA-Z_.-]+]] = array.read %[[VALUE26:[0-9a-zA-Z_.-]+]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: %[[A12:[0-9a-zA-Z_.-]+]] = pod.read %[[ELEMENT17]][@a]
-// CONCRETE: %[[IDX_21:[0-9a-zA-Z_.-]+]] = pod.read %[[FIELD6]][@idx_2]
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD6]][@idx_2${{[^]]+}}]
+// CONCRETE: %[[IDX_21:[0-9a-zA-Z_.-]+]] = pod.new {{.*}}@in = 
 // CONCRETE: %[[IN9:[0-9a-zA-Z_.-]+]] = pod.read %[[IDX_21]][@in]
 // CONCRETE: %[[ELEMENT18:[0-9a-zA-Z_.-]+]] = array.read %[[IN9]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: %[[A13:[0-9a-zA-Z_.-]+]] = pod.read %[[ELEMENT18]][@a]
 // CONCRETE: constrain.eq %[[A12]], %[[A13]]
 // CONCRETE: %[[ELEMENT19:[0-9a-zA-Z_.-]+]] = array.read %[[VALUE26]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: %[[B11:[0-9a-zA-Z_.-]+]] = pod.read %[[ELEMENT19]][@b]
-// CONCRETE: %[[IDX_22:[0-9a-zA-Z_.-]+]] = pod.read %[[FIELD6]][@idx_2]
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD6]][@idx_2${{[^]]+}}]
+// CONCRETE: %[[IDX_22:[0-9a-zA-Z_.-]+]] = pod.new {{.*}}@in = 
 // CONCRETE: %[[IN10:[0-9a-zA-Z_.-]+]] = pod.read %[[IDX_22]][@in]
 // CONCRETE: %[[ELEMENT20:[0-9a-zA-Z_.-]+]] = array.read %[[IN10]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: %[[B12:[0-9a-zA-Z_.-]+]] = pod.read %[[ELEMENT20]][@b]
@@ -195,13 +201,16 @@ component main = B(2, 5, 6,3,8,3);
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = array.read %[[B15]]{{\[}}%{{[0-9a-zA-Z_.-]+}}]
 // CONCRETE: constrain.eq %[[ELEMENT21]], %{{[0-9a-zA-Z_.-]+}}
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD5]][@idx_0]
-// CONCRETE: %[[IDX_07:[0-9a-zA-Z_.-]+]] = pod.read %[[FIELD6]][@idx_0]
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD6]][@idx_0${{[^]]+}}]
+// CONCRETE: %[[IDX_07:[0-9a-zA-Z_.-]+]] = pod.new {{.*}}@in = 
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[IDX_07]][@in]
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD5]][@idx_1]
-// CONCRETE: %[[IDX_15:[0-9a-zA-Z_.-]+]] = pod.read %[[FIELD6]][@idx_1]
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD6]][@idx_1${{[^]]+}}]
+// CONCRETE: %[[IDX_15:[0-9a-zA-Z_.-]+]] = pod.new {{.*}}@in = 
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[IDX_15]][@in]
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD5]][@idx_2]
-// CONCRETE: %[[IDX_25:[0-9a-zA-Z_.-]+]] = pod.read %[[FIELD6]][@idx_2]
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[FIELD6]][@idx_2${{[^]]+}}]
+// CONCRETE: %[[IDX_25:[0-9a-zA-Z_.-]+]] = pod.new {{.*}}@in = 
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.read %[[IDX_25]][@in]
 // CONCRETE: function.return
 

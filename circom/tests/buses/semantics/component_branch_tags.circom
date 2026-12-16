@@ -80,8 +80,7 @@ component main = Main();
 // CONCRETE-LABEL: struct.def @LoopBranch_4 {
 // CONCRETE: struct.member @children : !pod.type<[@idx_0: !struct.type<@Expand_0::@Expand_0<[]>>, @idx_1: !struct.type<@Expand_3::@Expand_3<[]>>]>
 // CONCRETE: function.def @compute(
-// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.new { @count = %{{[0-9a-zA-Z_.-]+}}, @params = %[[POD3:[0-9a-zA-Z_.-]+]] }  : <[@count: index, @comp: !struct.type<@Expand_0::@Expand_0<[]>>, @params: !pod.type<[]>]>
-// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.new { @count = %{{[0-9a-zA-Z_.-]+}}, @params = %[[POD3]] }  : <[@count: index, @comp: !struct.type<@Expand_3::@Expand_3<[]>>, @params: !pod.type<[]>]>
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.new { @idx_0$count = %{{[0-9a-zA-Z_.-]+}}, @idx_1$count = %{{[0-9a-zA-Z_.-]+}} }
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = function.call @Expand_3::@Expand_3::@compute(%{{[0-9a-zA-Z_.-]+}}) : (!pod.type<[@x: !felt.type<"bn128">]>) -> !struct.type<@Expand_3::@Expand_3<[]>>
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = function.call @Expand_0::@Expand_0::@compute(%{{[0-9a-zA-Z_.-]+}}) : (!pod.type<[@x: !felt.type<"bn128">]>) -> !struct.type<@Expand_0::@Expand_0<[]>>
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = function.call @Expand_3::@Expand_3::@compute(%{{[0-9a-zA-Z_.-]+}}) : (!pod.type<[@x: !felt.type<"bn128">]>) -> !struct.type<@Expand_3::@Expand_3<[]>>
@@ -90,8 +89,7 @@ component main = Main();
 // CONCRETE-LABEL: struct.def @LoopBranch_5 {
 // CONCRETE: struct.member @children : !pod.type<[@idx_0: !struct.type<@Expand_0::@Expand_0<[]>>, @idx_1: !struct.type<@Expand_3::@Expand_3<[]>>]>
 // CONCRETE: function.def @compute(
-// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.new { @count = %{{[0-9a-zA-Z_.-]+}}, @params = %[[POD4:[0-9a-zA-Z_.-]+]] }  : <[@count: index, @comp: !struct.type<@Expand_0::@Expand_0<[]>>, @params: !pod.type<[]>]>
-// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.new { @count = %{{[0-9a-zA-Z_.-]+}}, @params = %[[POD4]] }  : <[@count: index, @comp: !struct.type<@Expand_3::@Expand_3<[]>>, @params: !pod.type<[]>]>
+// CONCRETE: %{{[0-9a-zA-Z_.-]+}} = pod.new { @idx_0$count = %{{[0-9a-zA-Z_.-]+}}, @idx_1$count = %{{[0-9a-zA-Z_.-]+}} }
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = function.call @Expand_3::@Expand_3::@compute(%{{[0-9a-zA-Z_.-]+}}) : (!pod.type<[@x: !felt.type<"bn128">]>) -> !struct.type<@Expand_3::@Expand_3<[]>>
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = function.call @Expand_0::@Expand_0::@compute(%{{[0-9a-zA-Z_.-]+}}) : (!pod.type<[@x: !felt.type<"bn128">]>) -> !struct.type<@Expand_0::@Expand_0<[]>>
 // CONCRETE: %{{[0-9a-zA-Z_.-]+}} = function.call @Expand_3::@Expand_3::@compute(%{{[0-9a-zA-Z_.-]+}}) : (!pod.type<[@x: !felt.type<"bn128">]>) -> !struct.type<@Expand_3::@Expand_3<[]>>

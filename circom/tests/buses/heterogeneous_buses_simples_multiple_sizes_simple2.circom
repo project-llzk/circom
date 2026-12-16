@@ -84,11 +84,11 @@ component main = B(2, 3, 2);
 // CONCRETE-LABEL: struct.def @B_2 {
 // CONCRETE: struct.member @out : !array.type<3 x !felt.type<"bn128">>
 // CONCRETE: struct.member @aux : !pod.type<[@idx_0: !struct.type<@A_0::@A_0<[]>>, @idx_1: !struct.type<@A_1::@A_1<[]>>, @idx_2: !struct.type<@A_0::@A_0<[]>>]>
-// CONCRETE: struct.member @aux$inputs : !pod.type<[@idx_0: !pod.type<[@in: !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>, @b: !array.type<2 x !felt.type<"bn128">>]>]>, @idx_1: !pod.type<[@in: !pod.type<[@a: !array.type<3 x !felt.type<"bn128">>, @b: !array.type<3 x !felt.type<"bn128">>]>]>, @idx_2: !pod.type<[@in: !pod.type<[@a: !array.type<2 x !felt.type<"bn128">>, @b: !array.type<2 x !felt.type<"bn128">>]>]>]>
+// CONCRETE: struct.member @aux$inputs : !pod.type<[@idx_0$in$a: !array.type<2 x !felt.type<"bn128">>, @idx_0$in$b: !array.type<2 x !felt.type<"bn128">>, @idx_1$in$a: !array.type<3 x !felt.type<"bn128">>, @idx_1$in$b: !array.type<3 x !felt.type<"bn128">>, @idx_2$in$a: !array.type<2 x !felt.type<"bn128">>, @idx_2$in$b: !array.type<2 x !felt.type<"bn128">>]> {signal}
 // CONCRETE: function.def @compute(
 // CONCRETE: pod.write %[[IN1:[0-9a-zA-Z_.-]+]][@a] = %{{[0-9a-zA-Z_.-]+}} : <[@a: !array.type<2 x !felt.type<"bn128">>, @b: !array.type<2 x !felt.type<"bn128">>]>, !array.type<2 x !felt.type<"bn128">>
 // CONCRETE: pod.write %[[IDX_21:[0-9a-zA-Z_.-]+]][@in] = %[[IN1]]
-// CONCRETE: pod.write %{{[0-9a-zA-Z_.-]+}}[@idx_2] = %[[IDX_21]]
+// CONCRETE: pod.write %{{[0-9a-zA-Z_.-]+}}[@idx_2${{[^]]+}}] = 
 // CONCRETE: %[[COUNT1:[0-9a-zA-Z_.-]+]] = pod.read %[[IDX_22:[0-9a-zA-Z_.-]+]][@count]
 // CONCRETE: %[[N1:[0-9a-zA-Z_.-]+]] = arith.constant 2 : index
 // CONCRETE: %[[REMAINING1:[0-9a-zA-Z_.-]+]] = arith.subi %[[COUNT1]], %[[N1]]
