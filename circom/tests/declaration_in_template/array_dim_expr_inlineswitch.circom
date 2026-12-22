@@ -15,13 +15,11 @@ component main = A();
 // CHECK-LABEL: module attributes {llzk.lang = "circom", llzk.main = !struct.type<@A::@A<[]>>} {
 // CHECK-NEXT:    poly.template @A {
 // CHECK-NEXT:      poly.expr @"s_Greater_0?s:Sub_s@[[OFFSET0:[0-9]+]]" {
-// CHECK-NEXT:        %[[VAL_0:[0-9a-zA-Z_.-]+]] = felt.const  21888242871839275222246405745257275088548364400416034343698204186575808495594 : <"bn128">
-// CHECK-NEXT:        %[[VAL_1:[0-9a-zA-Z_.-]+]] = cast.toindex %[[VAL_0]] : !felt.type<"bn128">
+// CHECK-NEXT:        %[[VAL_1:[0-9a-zA-Z_.-]+]] = arith.constant 23 : index
 // CHECK-NEXT:        poly.yield %[[VAL_1]] : index
 // CHECK-NEXT:      }
 // CHECK-NEXT:      poly.expr @"s_Greater_0?s:Sub_s@[[OFFSET1:[0-9]+]]" {
-// CHECK-NEXT:        %[[VAL_2:[0-9a-zA-Z_.-]+]] = felt.const  21888242871839275222246405745257275088548364400416034343698204186575808495594 : <"bn128">
-// CHECK-NEXT:        %[[VAL_3:[0-9a-zA-Z_.-]+]] = cast.toindex %[[VAL_2]] : !felt.type<"bn128">
+// CHECK-NEXT:        %[[VAL_3:[0-9a-zA-Z_.-]+]] = arith.constant 23 : index
 // CHECK-NEXT:        poly.yield %[[VAL_3]] : index
 // CHECK-NEXT:      }
 // CHECK-NEXT:      struct.def @A {

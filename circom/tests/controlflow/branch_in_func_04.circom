@@ -28,7 +28,10 @@ component main = C();
 // CHECK-NEXT:        %[[VAL_1:[0-9a-zA-Z_.-]+]] = felt.const  0 : <"bn128">
 // CHECK-NEXT:        %[[VAL_2:[0-9a-zA-Z_.-]+]] = felt.const  0 : <"bn128">
 // CHECK-NEXT:        %[[VAL_3:[0-9a-zA-Z_.-]+]] = poly.unifiable_cast %[[VAL_0]] : (!poly.tvar<@T_arg0>) -> !felt.type<"bn128">
-// CHECK-NEXT:        %[[VAL_4:[0-9a-zA-Z_.-]+]] = bool.cmp lt(%[[VAL_3]], %[[VAL_2]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[START_4:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
+// CHECK-NEXT:        %[[LHS_4:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_3]], %[[START_4]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[RHS_4:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_2]], %[[START_4]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[VAL_4:[0-9a-zA-Z_.-]+]] = bool.cmp lt(%[[LHS_4]], %[[RHS_4]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:        %[[VAL_5:[0-9a-zA-Z_.-]+]] = scf.if %[[VAL_4]] -> (!felt.type<"bn128">) {
 // CHECK-NEXT:          %[[VAL_6:[0-9a-zA-Z_.-]+]] = felt.const  1 : <"bn128">
 // CHECK-NEXT:          scf.yield %[[VAL_6]] : !felt.type<"bn128">
