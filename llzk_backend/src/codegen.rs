@@ -5,8 +5,7 @@ use std::convert::TryInto as _;
 use ansi_term::Color;
 use anyhow::{anyhow, Result};
 use llzk::prelude::{
-    LlzkContext, LlzkModuleBuilder, Module, OperationMutLike as _, StructType, TypeAttribute,
-    MAIN_ATTR_NAME,
+    FieldSpecAttribute, LlzkContext, LlzkModuleBuilder, Module, ModuleExt as _, StructType,
 };
 use melior::ir::Attribute;
 use num_bigint_dig::BigUint;
@@ -80,17 +79,25 @@ fn new_llzk_module<'ctx>(
     } else {
         shared::double_ref_sym(context, &main_info.name)
     };
-    let params = prepare_main_component_params(main_info.params, prime, context)?;
-
-    // Create the LLZK module, using the location of the main component declaration expression.
     let location =
         shared::location(context, program, *program.get_main_file_id(), main_info.file_location);
-    let mut ret = LlzkModuleBuilder::create(location, Some("circom"));
-    ret.as_operation_mut().set_attribute(
-        MAIN_ATTR_NAME.as_ref(),
-        TypeAttribute::new(StructType::new(main_symbol, &params).into()).into(),
-    );
-    Ok(ret)
+    let mut module = LlzkModuleBuilder::create(location, Some("circom"));
+
+    /// LLZK rejects redeclarations of the built-in fields listed by [FieldSpecAttribute].
+    const BUILTIN_FIELDS: &[&str] =
+        &["babybear", "bn128", "bn254", "goldilocks", "grumpkin", "koalabear", "mersenne31"];
+    if let Some(name) = context.field().filter(|name| !BUILTIN_FIELDS.contains(name)) {
+        // Parsing registers the modulus for in-process folding. Keep the declaration
+        // in the module so downstream tools use the same field when reading the IR.
+        let spec = FieldSpecAttribute::new(context, name, &prime.to_string());
+        Attribute::parse(context, &spec.to_string())
+            .ok_or_else(|| anyhow!("failed to register field '{name}'"))?;
+        module.add_field_spec(spec);
+    }
+
+    let params = prepare_main_component_params(main_info.params, prime, context)?;
+    module.add_main(StructType::new(main_symbol, &params));
+    Ok(module)
 }
 
 /// Generate LLZK IR from the given `ProgramArchive` and write it to a file with the given filename.
