@@ -38,7 +38,10 @@ component main = Array1(5, [11,22,33,44,55]);
 // CHECK-NEXT:          %[[VAL_9:[0-9a-zA-Z_.-]+]] = array.new %[[VAL_1]], %[[VAL_2]], %[[VAL_3]], %[[VAL_4]], %[[VAL_5]] : <5 x !felt.type<"bn128">>
 // CHECK-NEXT:          %[[VAL_10:[0-9a-zA-Z_.-]+]] = felt.const  0 : <"bn128">
 // CHECK-NEXT:          %[[VAL_11:[0-9a-zA-Z_.-]+]] = scf.while (%[[VAL_12:[0-9a-zA-Z_.-]+]] = %[[VAL_10]]) : (!felt.type<"bn128">) -> !felt.type<"bn128"> {
-// CHECK-NEXT:            %[[VAL_13:[0-9a-zA-Z_.-]+]] = bool.cmp lt(%[[VAL_12]], %[[VAL_7]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:            %[[START_13:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
+// CHECK-NEXT:            %[[LHS_13:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_12]], %[[START_13]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:            %[[RHS_13:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_7]], %[[START_13]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:            %[[VAL_13:[0-9a-zA-Z_.-]+]] = bool.cmp lt(%[[LHS_13]], %[[RHS_13]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:            scf.condition(%[[VAL_13]]) %[[VAL_12]] : !felt.type<"bn128">
 // CHECK-NEXT:          } do {
 // CHECK-NEXT:          ^bb0(%[[VAL_14:[0-9a-zA-Z_.-]+]]: !felt.type<"bn128">):
@@ -65,7 +68,10 @@ component main = Array1(5, [11,22,33,44,55]);
 // CHECK-NEXT:          %[[VAL_29:[0-9a-zA-Z_.-]+]] = array.new %[[VAL_21]], %[[VAL_22]], %[[VAL_23]], %[[VAL_24]], %[[VAL_25]] : <5 x !felt.type<"bn128">>
 // CHECK-NEXT:          %[[VAL_30:[0-9a-zA-Z_.-]+]] = felt.const  0 : <"bn128">
 // CHECK-NEXT:          %[[VAL_31:[0-9a-zA-Z_.-]+]] = scf.while (%[[VAL_32:[0-9a-zA-Z_.-]+]] = %[[VAL_30]]) : (!felt.type<"bn128">) -> !felt.type<"bn128"> {
-// CHECK-NEXT:            %[[VAL_33:[0-9a-zA-Z_.-]+]] = bool.cmp lt(%[[VAL_32]], %[[VAL_27]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:            %[[START_33:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
+// CHECK-NEXT:            %[[LHS_33:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_32]], %[[START_33]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:            %[[RHS_33:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_27]], %[[START_33]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:            %[[VAL_33:[0-9a-zA-Z_.-]+]] = bool.cmp lt(%[[LHS_33]], %[[RHS_33]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:            scf.condition(%[[VAL_33]]) %[[VAL_32]] : !felt.type<"bn128">
 // CHECK-NEXT:          } do {
 // CHECK-NEXT:          ^bb0(%[[VAL_34:[0-9a-zA-Z_.-]+]]: !felt.type<"bn128">):

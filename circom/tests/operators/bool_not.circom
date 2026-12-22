@@ -19,7 +19,10 @@ component main = BoolNot();
 // CHECK-NEXT:        struct.member @out : !felt.type<"bn128"> {llzk.pub, signal}
 // CHECK-NEXT:        function.def @compute(%[[VAL_0:[0-9a-zA-Z_.-]+]]: !felt.type<"bn128"> {function.arg_name = "a"}, %[[VAL_1:[0-9a-zA-Z_.-]+]]: !felt.type<"bn128"> {function.arg_name = "b"}) -> !struct.type<@BoolNot::@BoolNot<[]>> attributes {function.allow_non_native_field_ops, function.allow_witness} {
 // CHECK-NEXT:          %[[VAL_2:[0-9a-zA-Z_.-]+]] = struct.new : <@BoolNot::@BoolNot<[]>>
-// CHECK-NEXT:          %[[VAL_3:[0-9a-zA-Z_.-]+]] = bool.cmp lt(%[[VAL_0]], %[[VAL_1]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[START_3:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
+// CHECK-NEXT:          %[[LHS_3:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_0]], %[[START_3]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[RHS_3:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_1]], %[[START_3]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[VAL_3:[0-9a-zA-Z_.-]+]] = bool.cmp lt(%[[LHS_3]], %[[RHS_3]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:          %[[VAL_4:[0-9a-zA-Z_.-]+]] = bool.not %[[VAL_3]] : i1
 // CHECK-NEXT:          %[[VAL_5:[0-9a-zA-Z_.-]+]] = cast.tofelt %[[VAL_4]] : i1, !felt.type<"bn128">
 // CHECK-NEXT:          struct.writem %[[VAL_2]][@out] = %[[VAL_5]] : <@BoolNot::@BoolNot<[]>>, !felt.type<"bn128">

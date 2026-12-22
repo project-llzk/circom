@@ -63,7 +63,10 @@ component main = B(1);
 // CHECK-NEXT:          %[[VAL_11:[0-9a-zA-Z_.-]+]] = array.new  : <1 x !pod.type<[@count: index, @comp: !struct.type<@A::@A<[#[[$ATTR_0]], 1]>>, @params: !pod.type<[@N: !felt.type<"bn128">, @M: !felt.type<"bn128">]>]>>
 // CHECK-NEXT:          %[[VAL_12:[0-9a-zA-Z_.-]+]] = array.new  : <1 x !pod.type<[@in: !felt.type<"bn128">]>>
 // CHECK-NEXT:          %[[VAL_13:[0-9a-zA-Z_.-]+]] = felt.const  0 : <"bn128">
-// CHECK-NEXT:          %[[VAL_14:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[VAL_10]], %[[VAL_13]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[START_14:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
+// CHECK-NEXT:          %[[LHS_14:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_10]], %[[START_14]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[RHS_14:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_13]], %[[START_14]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[VAL_14:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[LHS_14]], %[[RHS_14]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:          scf.if %[[VAL_14]] {
 // CHECK-NEXT:            %[[VAL_15:[0-9a-zA-Z_.-]+]] = poly.read_const @N : !felt.type<"bn128">
 // CHECK-NEXT:            %[[VAL_16:[0-9a-zA-Z_.-]+]] = felt.const  1 : <"bn128">
@@ -141,7 +144,10 @@ component main = B(1);
 // CHECK-NEXT:          %[[VAL_70:[0-9a-zA-Z_.-]+]] = struct.readm %[[VAL_67]][@a] : <@B::@B<[@N]>>, !array.type<1 x !struct.type<@A::@A<[#[[$ATTR_0]], 1]>>>
 // CHECK-NEXT:          %[[VAL_71:[0-9a-zA-Z_.-]+]] = struct.readm %[[VAL_67]][@a$inputs] : <@B::@B<[@N]>>, !array.type<1 x !pod.type<[@in: !felt.type<"bn128">]>>
 // CHECK-NEXT:          %[[VAL_72:[0-9a-zA-Z_.-]+]] = felt.const  0 : <"bn128">
-// CHECK-NEXT:          %[[VAL_73:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[VAL_68]], %[[VAL_72]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[START_73:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
+// CHECK-NEXT:          %[[LHS_73:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_68]], %[[START_73]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[RHS_73:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_72]], %[[START_73]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[VAL_73:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[LHS_73]], %[[RHS_73]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:          scf.if %[[VAL_73]] {
 // CHECK-NEXT:            %[[VAL_74:[0-9a-zA-Z_.-]+]] = poly.read_const @N : !felt.type<"bn128">
 // CHECK-NEXT:          } else {

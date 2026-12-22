@@ -24,16 +24,18 @@ component main = EvilArrayDims(7);
 // CHECK-NEXT:    poly.template @EvilArrayDims {
 // CHECK-NEXT:      poly.param @N
 // CHECK-NEXT:      poly.expr @"N_Greater_12?a[0]_Add_a[1]:0@[[OFFSET0:[0-9]+]]" {
-// CHECK-NEXT:        %[[VAL_0:[0-9a-zA-Z_.-]+]] = felt.const  12 : <"bn128">
 // CHECK-NEXT:        %[[VAL_4:[0-9a-zA-Z_.-]+]] = felt.const  6 : <"bn128">
+// CHECK-NEXT:        %[[START_11:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
 // CHECK-NEXT:        %[[VAL_1:[0-9a-zA-Z_.-]+]] = felt.const  0 : <"bn128">
 // CHECK-NEXT:        %[[VAL_5:[0-9a-zA-Z_.-]+]] = arith.constant 1 : index
+// CHECK-NEXT:        %[[RHS_11:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247820 : <"bn128">
 // CHECK-NEXT:        %[[VAL_6:[0-9a-zA-Z_.-]+]] = arith.constant 0 : index
 // CHECK-NEXT:        %[[VAL_7:[0-9a-zA-Z_.-]+]] = poly.read_const @N : !felt.type<"bn128">
 // CHECK-NEXT:        %[[VAL_9:[0-9a-zA-Z_.-]+]] = global.read const @global::@array_const_1 : !array.type<2 x !felt.type<"bn128">>
 // CHECK-NEXT:        %[[VAL_10:[0-9a-zA-Z_.-]+]] = felt.add %[[VAL_7]], %[[VAL_4]] : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:        array.write %[[VAL_9]]{{\[}}%[[VAL_5]]] = %[[VAL_10]] : <2 x !felt.type<"bn128">>, !felt.type<"bn128">
-// CHECK-NEXT:        %[[VAL_11:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[VAL_7]], %[[VAL_0]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[LHS_11:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_7]], %[[START_11]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[VAL_11:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[LHS_11]], %[[RHS_11]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:        %[[VAL_12:[0-9a-zA-Z_.-]+]] = scf.if %[[VAL_11]] -> (!felt.type<"bn128">) {
 // CHECK-NEXT:          %[[VAL_13:[0-9a-zA-Z_.-]+]] = array.read %[[VAL_9]]{{\[}}%[[VAL_6]]] : <2 x !felt.type<"bn128">>, !felt.type<"bn128">
 // CHECK-NEXT:          %[[VAL_14:[0-9a-zA-Z_.-]+]] = array.read %[[VAL_9]]{{\[}}%[[VAL_5]]] : <2 x !felt.type<"bn128">>, !felt.type<"bn128">

@@ -26,10 +26,12 @@ component main = EvilArrayDims(7, 2);
 // CHECK-NEXT:      poly.param @N
 // CHECK-NEXT:      poly.param @M
 // CHECK-NEXT:      poly.expr @"D@[[OFFSET0:[0-9]+]]" {
-// CHECK-NEXT:        %[[VAL_0:[0-9a-zA-Z_.-]+]] = felt.const  99 : <"bn128">
+// CHECK-NEXT:        %[[START_3:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
+// CHECK-NEXT:        %[[RHS_3:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247907 : <"bn128">
 // CHECK-NEXT:        %[[VAL_1:[0-9a-zA-Z_.-]+]] = poly.read_const @M : !felt.type<"bn128">
 // CHECK-NEXT:        %[[VAL_2:[0-9a-zA-Z_.-]+]] = poly.read_const @N : !felt.type<"bn128">
-// CHECK-NEXT:        %[[VAL_3:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[VAL_2]], %[[VAL_0]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[LHS_3:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_2]], %[[START_3]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[VAL_3:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[LHS_3]], %[[RHS_3]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:        %[[VAL_4:[0-9a-zA-Z_.-]+]] = scf.if %[[VAL_3]] -> (!felt.type<"bn128">) {
 // CHECK-NEXT:          %[[VAL_5:[0-9a-zA-Z_.-]+]] = felt.add %[[VAL_2]], %[[VAL_1]] : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:          scf.yield %[[VAL_5]] : !felt.type<"bn128">
@@ -41,11 +43,13 @@ component main = EvilArrayDims(7, 2);
 // CHECK-NEXT:        poly.yield %[[VAL_7]] : index
 // CHECK-NEXT:      }
 // CHECK-NEXT:      poly.expr @"D@[[OFFSET1:[0-9]+]]" {
-// CHECK-NEXT:        %[[VAL_8:[0-9a-zA-Z_.-]+]] = felt.const  99 : <"bn128">
+// CHECK-NEXT:        %[[START_12:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
 // CHECK-NEXT:        %[[VAL_9:[0-9a-zA-Z_.-]+]] = felt.const  1 : <"bn128">
+// CHECK-NEXT:        %[[RHS_12:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247907 : <"bn128">
 // CHECK-NEXT:        %[[VAL_10:[0-9a-zA-Z_.-]+]] = poly.read_const @M : !felt.type<"bn128">
 // CHECK-NEXT:        %[[VAL_11:[0-9a-zA-Z_.-]+]] = poly.read_const @N : !felt.type<"bn128">
-// CHECK-NEXT:        %[[VAL_12:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[VAL_11]], %[[VAL_8]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[LHS_12:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_11]], %[[START_12]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[VAL_12:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[LHS_12]], %[[RHS_12]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:        %[[VAL_13:[0-9a-zA-Z_.-]+]] = scf.if %[[VAL_12]] -> (!felt.type<"bn128">) {
 // CHECK-NEXT:          %[[VAL_14:[0-9a-zA-Z_.-]+]] = llzk.nondet : !felt.type<"bn128">
 // CHECK-NEXT:          scf.yield %[[VAL_14]] : !felt.type<"bn128">
@@ -67,7 +71,10 @@ component main = EvilArrayDims(7, 2);
 // CHECK-NEXT:          %[[VAL_23:[0-9a-zA-Z_.-]+]] = poly.read_const @M : !felt.type<"bn128">
 // CHECK-NEXT:          %[[VAL_24:[0-9a-zA-Z_.-]+]] = poly.read_const @N : !felt.type<"bn128">
 // CHECK-NEXT:          %[[VAL_26:[0-9a-zA-Z_.-]+]] = felt.const  99 : <"bn128">
-// CHECK-NEXT:          %[[VAL_27:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[VAL_24]], %[[VAL_26]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[START_27:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
+// CHECK-NEXT:          %[[LHS_27:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_24]], %[[START_27]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[RHS_27:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_26]], %[[START_27]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[VAL_27:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[LHS_27]], %[[RHS_27]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:          %[[VAL_28:[0-9a-zA-Z_.-]+]] = scf.if %[[VAL_27]] -> (!felt.type<"bn128">) {
 // CHECK-NEXT:            %[[VAL_29:[0-9a-zA-Z_.-]+]] = felt.add %[[VAL_24]], %[[VAL_23]] : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:            %[[VAL_30:[0-9a-zA-Z_.-]+]] = felt.const  0 : <"bn128">
@@ -123,7 +130,10 @@ component main = EvilArrayDims(7, 2);
 // CHECK-NEXT:          %[[VAL_68:[0-9a-zA-Z_.-]+]] = poly.read_const @M : !felt.type<"bn128">
 // CHECK-NEXT:          %[[VAL_69:[0-9a-zA-Z_.-]+]] = poly.read_const @N : !felt.type<"bn128">
 // CHECK-NEXT:          %[[VAL_71:[0-9a-zA-Z_.-]+]] = felt.const  99 : <"bn128">
-// CHECK-NEXT:          %[[VAL_72:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[VAL_69]], %[[VAL_71]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[START_72:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
+// CHECK-NEXT:          %[[LHS_72:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_69]], %[[START_72]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[RHS_72:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_71]], %[[START_72]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:          %[[VAL_72:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[LHS_72]], %[[RHS_72]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:          %[[VAL_73:[0-9a-zA-Z_.-]+]] = scf.if %[[VAL_72]] -> (!felt.type<"bn128">) {
 // CHECK-NEXT:            %[[VAL_74:[0-9a-zA-Z_.-]+]] = felt.add %[[VAL_69]], %[[VAL_68]] : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:            %[[VAL_75:[0-9a-zA-Z_.-]+]] = felt.const  0 : <"bn128">
