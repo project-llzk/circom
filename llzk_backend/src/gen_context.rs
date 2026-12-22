@@ -1832,22 +1832,40 @@ where
             }};
         }
 
-        // Macro to handle the common pattern for felt and index type checks.
-        // For comparison operations that use `bool::` module and `index::cmpi`.
+        // Native indices keep their index predicates. Unify field operands before applying
+        // Circom's ordering so that type variables follow the same path as known felts.
         macro_rules! try_bool_cmp_op {
             ($bool_op:path, $cmp:ident) => {{
-                try_felt_op!($bool_op);
-                try_callback_for_type!(shared::is_index, |block_gen: &mut Self| {
-                    let loc = codegen.location_from_meta(meta);
-                    block_gen.append_op_unnamed_result(index::cmp(
+                let loc = codegen.location_from_meta(meta);
+                if is_index(lhs.r#type()) && is_index(rhs.r#type()) {
+                    return self.append_op_unnamed_result(index::cmp(
                         codegen.context,
                         arith::CmpiPredicate::$cmp,
                         lhs,
                         rhs,
                         loc,
-                    ))
-                });
-                try_unifiable_felt_op!($bool_op);
+                    ));
+                }
+
+                let felt_ty = codegen.felt_type().into();
+                let lhs = self.unifiable_cast(codegen, loc, lhs, felt_ty)?;
+                let rhs = self.unifiable_cast(codegen, loc, rhs, felt_ty)?;
+                let builder = self.builder_at_current_insertion_point(codegen.context);
+                let (lhs, rhs) = match op {
+                    ExpressionInfixOpcode::Eq | ExpressionInfixOpcode::NotEq => (lhs, rhs),
+                    _ => {
+                        // Circom's val() orders residues starting at floor(p / 2) + 1.
+                        // Subtracting that residue modulo p maps the smallest signed value
+                        // to zero and preserves the entire order for LLZK's unsigned cmp.
+                        let start = BigInt::from(codegen.prime() >> 1) + 1;
+                        let start = single_result_as_value(
+                            codegen.new_felt_const_op(&builder, &start, loc)?,
+                        )?;
+                        let shift = |v| single_result_as_value(felt::sub(&builder, loc, v, start)?);
+                        (shift(lhs)?, shift(rhs)?)
+                    }
+                };
+                return self.append_op_ref_unnamed_result($bool_op(&builder, loc, lhs, rhs)?);
             }};
         }
 
