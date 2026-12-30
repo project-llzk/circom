@@ -25,7 +25,10 @@ component main = A(5);
 // CHECK-NEXT:      function.def @binop_comp(%[[VAL_0:[0-9a-zA-Z_.-]+]]: !poly.tvar<@T_arg0> {function.arg_name = "a"}, %[[VAL_1:[0-9a-zA-Z_.-]+]]: !poly.tvar<@T_arg1> {function.arg_name = "b"}) -> !poly.tvar<@T_return> attributes {function.allow_non_native_field_ops} {
 // CHECK-NEXT:        %[[VAL_2:[0-9a-zA-Z_.-]+]] = poly.unifiable_cast %[[VAL_0]] : (!poly.tvar<@T_arg0>) -> !felt.type<"bn128">
 // CHECK-NEXT:        %[[VAL_3:[0-9a-zA-Z_.-]+]] = poly.unifiable_cast %[[VAL_1]] : (!poly.tvar<@T_arg1>) -> !felt.type<"bn128">
-// CHECK-NEXT:        %[[VAL_4:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[VAL_2]], %[[VAL_3]]) : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[START_4:[0-9a-zA-Z_.-]+]] = felt.const  10944121435919637611123202872628637544274182200208017171849102093287904247809 : <"bn128">
+// CHECK-NEXT:        %[[LHS_4:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_2]], %[[START_4]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[RHS_4:[0-9a-zA-Z_.-]+]] = felt.sub %[[VAL_3]], %[[START_4]] : !felt.type<"bn128">, !felt.type<"bn128">
+// CHECK-NEXT:        %[[VAL_4:[0-9a-zA-Z_.-]+]] = bool.cmp gt(%[[LHS_4]], %[[RHS_4]]) : !felt.type<"bn128">, !felt.type<"bn128">
 // CHECK-NEXT:        %[[VAL_5:[0-9a-zA-Z_.-]+]] = poly.unifiable_cast %[[VAL_4]] : (i1) -> !poly.tvar<@T_return>
 // CHECK-NEXT:        function.return %[[VAL_5]] : !poly.tvar<@T_return>
 // CHECK-NEXT:      }
